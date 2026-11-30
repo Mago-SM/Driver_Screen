@@ -35,6 +35,19 @@ class CountsTest {
     @Test fun serverAggregateUsedDirectly() {
         val c = Counts(listOf(5,0,0,0,0), listOf(0,0,0,0,5))
         assertEquals(c, Demo.snapshot().copy(serverCounts = c).counts())
+        assertEquals(5, c.displayAlighting(4))
+    }
+    @Test fun displayAlightingUsesTotalIncludingUnchangedDestinations() {
+        val c = Counts(listOf(1,0,0), listOf(0,1,0), listOf(0,1,2))
+        assertEquals(0, c.displayAlighting(0))
+        assertEquals(1, c.displayAlighting(1))
+        assertEquals(2, c.displayAlighting(2))
+        assertNull(c.displayAlighting(3))
+    }
+    @Test fun changedDestinationDoesNotLeaveAnOldCountVisible() {
+        val c = Counts(listOf(0,0,0), listOf(0,0,1), listOf(0,1,0))
+        assertEquals(1, c.displayAlighting(1))
+        assertEquals(0, c.displayAlighting(2))
     }
     @Test(expected = IllegalArgumentException::class) fun invalidServerAggregateRejected() {
         Demo.snapshot().copy(serverCounts = Counts(listOf(-1), listOf(0))).counts()
