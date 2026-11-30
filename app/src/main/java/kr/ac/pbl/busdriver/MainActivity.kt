@@ -315,12 +315,11 @@ class MainActivity : Activity() {
         text(R.id.current, s?.stops?.getOrNull(current)?.name ?: "운행 준비")
         text(R.id.next, s?.stops?.getOrNull(current + 1)?.name ?: if (s != null) "종점" else "—")
         val counts = s?.counts()
-        val alighting = counts?.let { it.plannedAlighting.ifEmpty { it.alighting } }
         val service = gps.serviceSequence ?: current
         val serviceName = s?.stops?.getOrNull(service)?.name
         text(R.id.countsStop, serviceName?.let { "$it · 승하차 인원" } ?: "승하차 인원")
         text(R.id.boarding, counts?.boarding?.getOrNull(service)?.let { "${it}명" } ?: "—")
-        text(R.id.alighting, alighting?.getOrNull(service)?.let { "${it}명" } ?: "—")
+        text(R.id.alighting, counts?.displayAlighting(service)?.let { "${it}명" } ?: "—")
         findViewById<RouteTimeline>(R.id.timeline).apply { stops = s?.stops ?: emptyList(); this.current = this@MainActivity.current; invalidate() }
     }
     private fun createArrivalCard() {
@@ -399,11 +398,10 @@ class MainActivity : Activity() {
             hideArrival(); return
         }
         val counts = s.counts()
-        val alighting = counts.plannedAlighting.ifEmpty { counts.alighting }
         arrivalName?.text = s.stops[target].name
         arrivalDistance?.text = "약 ${kotlin.math.round(gps.distanceMeters ?: 20.0).toInt()}m"
         arrivalBoarding?.text = "${counts.boarding[target]}명"
-        arrivalAlighting?.text = "${alighting[target]}명"
+        arrivalAlighting?.text = "${counts.displayAlighting(target) ?: 0}명"
         arrivalOverlay?.visibility = View.VISIBLE
         val key = "${s.signature}|$vehicleId|$target"
         if (lastPulsedArrival != key) {
@@ -452,7 +450,7 @@ class MainActivity : Activity() {
             reset(); routeNumber = selectedNumber
             direction = if (directions.checkedRadioButtonId == down.id) "하행" else "상행"
             prefs.edit().putString("routeNumber", routeNumber).putString("direction", direction).apply()
-            api = Api(prefs.getString("url", "http://10.0.2.2:3000")!!)
+            api = Api(prefs.getString("url", "https://busgil.xyz")!!)
             message = "${routeNumber}번 $direction 조회 중…"; render(); d.dismiss(); loadRoutes()
         }
     }
@@ -483,7 +481,7 @@ class MainActivity : Activity() {
         val url = EditText(this).apply {
             hint = "서버 URL"; isSingleLine = true
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI
-            setText(prefs.getString("url", "http://10.0.2.2:3000"))
+            setText(prefs.getString("url", "https://busgil.xyz"))
         }
         val d = AlertDialog.Builder(this).setTitle("서버 연결 설정").setView(url)
             .setPositiveButton("저장", null).setNegativeButton("취소") { _, _ -> routeDialog() }.create()
@@ -520,9 +518,9 @@ class MainActivity : Activity() {
     }
     private fun details() {
         val s = snapshot; val c = s?.counts()
-        val rows = s?.stops?.joinToString("\n") { "${it.sequence + 1}. ${it.name}   승차 ${c!!.boarding[it.sequence]} · 하차 요청 ${c.alighting[it.sequence]} · 예정 ${c.plannedAlighting.getOrNull(it.sequence) ?: 0}" } ?: "정상 조회 데이터가 없습니다."
+        val rows = s?.stops?.joinToString("\n") { "${it.sequence + 1}. ${it.name}   승차 ${c!!.boarding[it.sequence]} · 하차 예정 ${c.displayAlighting(it.sequence) ?: 0}" } ?: "정상 조회 데이터가 없습니다."
         show(AlertDialog.Builder(this).setTitle("예약·갱신 정보")
-            .setMessage("차량: $vehicleId\n$message\n마지막 정상 조회: $lastSuccess\n제외 구간: ${s?.excludedCount ?: "미확인"}\n\n$rows\n\n승차는 노선·방향별 대기 인원, 하차는 선택 차량의 명시적 하차 요청입니다. 탑승·하차 상태는 승객의 앱 조작 기준입니다.")
+            .setMessage("차량: $vehicleId\n$message\n마지막 정상 조회: $lastSuccess\n제외 구간: ${s?.excludedCount ?: "미확인"}\n\n$rows\n\n승차는 노선·방향별 대기 인원입니다. 하차는 선택 차량에서 탑승 확인된 승객의 예정 하차 인원이며, 목적지를 변경하면 새 정류장에 반영됩니다.")
             .setPositiveButton("닫기", null).setNeutralButton("다시 조회") { _, _ -> refresh() }.create())
     }
 }
