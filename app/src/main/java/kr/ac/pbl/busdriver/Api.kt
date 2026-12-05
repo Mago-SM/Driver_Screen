@@ -15,7 +15,7 @@ class Api(val baseUrl: String) {
         val uri = URI(baseUrl + path)
         val conn = uri.toURL().openConnection() as HttpURLConnection
         try {
-            conn.connectTimeout = 8000; conn.readTimeout = 8000
+            conn.connectTimeout = 15000; conn.readTimeout = 15000
             conn.instanceFollowRedirects = false; conn.requestMethod = method
             conn.setRequestProperty("Accept", "application/json")
             cookies.get(uri, emptyMap()).forEach { (key, values) -> conn.setRequestProperty(key, values.joinToString("; ")) }
@@ -94,7 +94,7 @@ class Api(val baseUrl: String) {
         fun parse(j: JSONObject): Snapshot {
             require(j.getBoolean("complete")) { "일부 예약만 조회되었습니다. 마지막 정상 데이터를 유지합니다." }
             val stops = j.getJSONArray("stops").let { a -> (0 until a.length()).map { i ->
-                a.getJSONObject(i).let { Stop(it.getInt("sequence"), it.getString("name"), coordinate(it, "latitude", 90.0), coordinate(it, "longitude", 180.0)) }
+                a.getJSONObject(i).let { Stop(it.getInt("sequence"), it.getString("name"), coordinate(it, "latitude", 90.0), coordinate(it, "longitude", 180.0), it.optString("id"), it.optString("direction"), it.optInt("apiOrder", -1)) }
             } }
             val counts = j.getJSONObject("counts")
             fun values(key: String) = counts.getJSONArray(key).let { a ->

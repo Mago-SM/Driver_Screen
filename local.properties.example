@@ -1,0 +1,8 @@
+# Android SDK 경로를 입력하세요.
+sdk.dir=/path/to/Android/sdk
+# 공공데이터포털 진주시 버스 API 일반 인증키(Decoding)
+# 실제 키는 Git에서 제외되는 local.properties에만 넣으세요.
+JINJU_BUS_API_KEY=
+
+# 선택 사항: 중간 빌드 파일을 별도 로컬 폴더에 저장할 때만 지정하세요.
+# DRIVER_BUILD_DIR=/path/to/local-cache/BusgilDriverBuild/app

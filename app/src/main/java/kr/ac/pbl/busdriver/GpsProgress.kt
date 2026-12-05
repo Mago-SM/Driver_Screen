@@ -17,7 +17,7 @@ class GpsProgress {
     fun reset() { current = 0; alertSequence = null; distanceMeters = null; live = false; lastObserved = 0L; serviceSequence = null; dwelling = false }
     fun unavailable() { live = false; alertSequence = null; distanceMeters = null }
     fun update(stops: List<Stop>, position: VehiclePosition?, now: Long) {
-        if (position == null || now - position.observedAt !in -5000L..30000L ||
+        if (position == null || !GpsTiming.isFresh(position.observedAt, now) ||
             position.observedAt < lastObserved || position.passedSequence !in stops.indices ||
             !position.latitude.isFinite() || !position.longitude.isFinite() ||
             position.latitude !in -90.0..90.0 || position.longitude !in -180.0..180.0) {

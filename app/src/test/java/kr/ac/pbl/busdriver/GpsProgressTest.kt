@@ -20,7 +20,7 @@ class GpsProgressTest {
     }
     @Test fun staleMissingAndOutOfOrderCannotMoveBus() {
         val g = GpsProgress(); g.update(stops,at(15.0),now)
-        g.update(stops,at(15.0),now+30001); assertFalse(g.live); assertNull(g.alertSequence)
+        g.update(stops,at(15.0),now+120001); assertFalse(g.live); assertNull(g.alertSequence)
         g.update(stops,null,now); assertFalse(g.live)
         g.update(stops,at(4.0,time=now-1),now); assertEquals(0,g.current); assertNull(g.alertSequence)
     }

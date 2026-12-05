@@ -1,6 +1,7 @@
 package kr.ac.pbl.busdriver
 
-data class Stop(val sequence: Int, val name: String, val latitude: Double? = null, val longitude: Double? = null)
+data class Stop(val sequence: Int, val name: String, val latitude: Double? = null, val longitude: Double? = null,
+    val id: String = "", val directionCode: String = "", val apiOrder: Int = -1)
 data class Segment(val index: Int, val boarding: Int, val alighting: Int)
 data class Reservation(val id: String, val status: String, val segments: List<Segment>)
 data class Counts(val boarding: List<Int>, val alighting: List<Int>, val plannedAlighting: List<Int> = emptyList()) {
